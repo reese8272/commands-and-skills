@@ -1,6 +1,6 @@
 ---
 name: "defend"
-description: Check-in that makes Reese explain and defend the code from the current work before it ships. Use when he invokes defend, and offer it once when he asks to commit, open a PR, or wrap up a session. Use "defend review" to drill open gaps. Not a code-quality review.
+description: Check-in that makes Reese explain and defend the code from the current work before it ships. Use when he invokes defend, and offer it once when he asks to commit, open a PR, or wrap up a session. Use "defend review" to drill open gaps, "defend lines" for line-by-line reading and writing, and "defend build" for a no-AI rebuild of one concept. Not a code-quality review.
 ---
 
 # Defend
@@ -12,8 +12,8 @@ gate, not a lecture. He answers first. You teach second.
 ## Invoking
 
 Works the same in both tools. In Codex, mention the skill as `$defend` (or pick
-it from `/skills`). In Claude Code, type `/defend`. Add the word `session` or
-`review` after it to pick a mode.
+it from `/skills`). In Claude Code, type `/defend`. Add the word `session`,
+`review`, `lines`, or `build` after it to pick a mode.
 
 ## Modes
 
@@ -21,6 +21,23 @@ it from `/skills`). In Claude Code, type `/defend`. Add the word `session` or
   uncommitted changes. If there are none, use what was built this session.
 - defend session: run at the end of a session on everything built in it.
 - defend review: no code involved. Drill open items from GAPS.md.
+- defend lines: line-by-line teaching on the current change. He reads and
+  writes the lines that carry it.
+- defend build: a no-AI rebuild of one concept that has reached the Build
+  level.
+
+## The ladder
+
+Every concept in GAPS.md climbs three levels. He never picks the level. The
+log does.
+
+1. Explain: he can say what it does, why this way, and what breaks it.
+2. Lines: he can read and write the lines that carry it.
+3. Build: he can rebuild it from a blank file with no AI.
+
+A concept moves up one level after two Solid results on two different days at
+its current level. Anything less than Solid resets the count to 0 but never
+drops the level. A concept is checked off only after a Solid build.
 
 ## Offer, never force
 
@@ -36,7 +53,8 @@ block a commit and never comment on how often he skips.
    best guess once, then explain.
 3. No padding and no automatic praise. Grade what he actually said.
 4. Explanations are 2 to 4 sentences and point at the exact lines involved.
-5. Time-box the whole check-in to about 10 minutes. Depth over coverage.
+5. Time-box the whole check-in to about 10 minutes. Depth over coverage. Build
+   mode runs on its own 30-minute clock.
 6. He is not allowed to scroll the diff while answering Round 1.
 
 ## Procedure (default and session modes)
@@ -83,10 +101,14 @@ lives in. Create the file if it is missing. Format:
 ```
 - [ ] 2026-12-11 | work | concept: <concept name> | rated: Missed
   could not say: <one line, in plain words>
-  solid count: 0
+  level: Explain | solid count: 0
 ```
 
 Project tag is one of: work, client-a, client-b, personal.
+
+If every round was Solid, log the change's main concept anyway, with
+`rated: Solid`, `level: Lines`, and no "could not say" line, so it still climbs
+to a build. One such concept per check-in.
 
 HARD RULE for the log: concepts only. Never write code, file names, repo
 names, client names, data, or anything specific to an employer's or client's
@@ -98,12 +120,51 @@ End with one line: the verdict, plus the count of gaps logged.
 ## Procedure (review mode)
 
 1. Read GAPS.md. Take up to 5 open items, oldest first.
-2. For each one, ask a fresh question on that concept. Do not reuse the
+2. For each one, run the rep its level calls for. Lines: a short lines set
+   (see lines mode) on a generic snippet you write. Build: do not run it here;
+   list it at the end as ready for `defend build`. Explain: ask a fresh
+   question on that concept. Do not reuse the
    original wording. Prefer "explain it to a senior reviewer" or "when would
    this be the wrong choice".
 3. Grade Solid, Shaky, or Missed. On Solid, add 1 to the solid count. On
    anything else, explain briefly and reset the count to 0.
-4. Check the item off only when the solid count reaches 2 on two different
-   days.
-5. Finish with: items cleared, items still open, and the single concept that
-   most needs a blank-file rebuild this week.
+4. When the solid count reaches 2 on two different days, move the item up one
+   level and reset the count to 0. Check an item off only after a Solid build.
+5. Finish with: items moved up, items still open, and the concepts now ready
+   for `defend build`.
+
+## Procedure (lines mode)
+
+Run on the current change, or on a Lines-level concept from GAPS.md. For a
+logged concept, write a fresh generic snippet. Never reuse employer or client
+code.
+
+1. Pick the 3 to 5 lines that carry the concept. Skip imports and boilerplate.
+2. Read: show one line at a time. He says what it does and what changes if it
+   is deleted.
+3. Write: describe a behavior in plain words. He types the line himself. Do
+   not show the answer first and do not complete it for him.
+4. Teach only after each attempt: 2 to 4 sentences naming the exact syntax or
+   API piece he missed.
+5. Grade the set Solid, Shaky, or Missed and update the item in GAPS.md.
+
+## Procedure (build mode)
+
+1. Pick the oldest Build-level concept in GAPS.md, or the one he names. If
+   none has reached Build, name the closest one and what it still needs, then
+   stop.
+2. Write the spec in 3 to 6 plain lines: inputs, outputs, and one edge case it
+   must handle. Make it a generic toy version sized for 20 to 30 minutes. Never
+   describe an employer's or client's system.
+3. State his rules, then go silent: blank file, AI completions and chat off,
+   official docs allowed, 30-minute timer. Write no code, scaffolding, or
+   hints.
+4. If he asks for help mid-build, answer with one question, never code, and
+   note that a hint was used.
+5. When he comes back with the file, run it if you can and read it against the
+   spec. Solid: it works and handles the edge case with no hint. Shaky: it
+   works with a hint, or misses the edge case. Missed: it does not work.
+6. Teach: point at the lines that differ in a way that matters from a standard
+   implementation, 2 to 4 sentences each. Do not rewrite his file.
+7. Update GAPS.md. On a work machine, the build file stays in a scratch folder
+   outside any employer repo and is never committed.

@@ -35,7 +35,7 @@ These work anywhere with nothing else installed.
 
 | Name | Kind | What it does |
 |---|---|---|
-| `defend` | skill | Makes me explain, justify and stress-test a change before it ships. `defend review` drills the gaps it logged. |
+| `defend` | skill | Makes me explain, justify and stress-test a change before it ships. Each gap it logs climbs three levels: explain it, write its lines, rebuild it with no AI (`defend review`, `defend lines`, `defend build`). |
 | `learn-portable` | skill | Teaches any subject from a `LEARNING.md`, and builds that file from researched sources when there is none. Modes: `status`, `close`, `drill`, `sharpen`, `new <topic>`. Keeps the learning file out of a shared repository's history. |
 | `grill-me` | command | Interviews me about a plan before any code is written. |
 | `explain-before-implement` | command | I explain the approach first; no code until I have. |
